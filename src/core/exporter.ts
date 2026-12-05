@@ -377,3 +377,17 @@ export function downloadTextFile(filename: string, content: string, mime = 'text
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export function canNativeShare(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
+export async function nativeShareText(title: string, text: string): Promise<boolean> {
+  if (!canNativeShare()) return false;
+  try {
+    await navigator.share({ title, text });
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -115,8 +115,12 @@ export const LogSheetModal: React.FC<{
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div
-        className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3"
-        style={{ backgroundColor: 'var(--femi-card)', color: 'var(--femi-on-surface)' }}
+        className="w-full max-w-[460px] max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3"
+        style={{
+          backgroundColor: 'var(--femi-card)',
+          color: 'var(--femi-on-surface)',
+          paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">

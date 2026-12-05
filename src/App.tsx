@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Calendar, LucideIcon, MessageCircle, Sun, User } from 'lucide-react';
 import { tr } from './core/i18n';
 import { StoreProvider, useStore } from './core/store';
@@ -21,6 +21,14 @@ import { TodayScreen } from './screens/TodayScreen';
 type MainTab = 'today' | 'cycle' | 'learn' | 'companion' | 'profile';
 type OverlayRoute = 'none' | 'checkin' | 'pregnancy' | 'clinicPrep' | 'postpartum' | 'emergency';
 
+interface NavHistoryState {
+  femitienoNav: true;
+  tab: MainTab;
+  overlay: OverlayRoute;
+  profileSub: ProfileSubPage;
+  logDateKey: string | null;
+}
+
 const AppShell: React.FC = () => {
   const { locale, prefFlag, prefStr } = useStore();
   const [tab, setTab] = useState<MainTab>('today');
@@ -32,6 +40,8 @@ const AppShell: React.FC = () => {
   const [systemDark, setSystemDark] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
+  const didMountNavRef = useRef(false);
+  const fromPopRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -47,13 +57,71 @@ const AppShell: React.FC = () => {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
+  useEffect(() => {
+    const initial: NavHistoryState = {
+      femitienoNav: true,
+      tab: 'today',
+      overlay: 'none',
+      profileSub: 'main',
+      logDateKey: null,
+    };
+    window.history.replaceState(initial, '');
+
+    const onPopState = (ev: PopStateEvent) => {
+      const st = ev.state as Partial<NavHistoryState> | null;
+      if (!st?.femitienoNav) return;
+      fromPopRef.current = true;
+      setTab(st.tab ?? 'today');
+      setOverlay(st.overlay ?? 'none');
+      setProfileSub(st.profileSub ?? 'main');
+      setLogDateKey(st.logDateKey ?? null);
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!didMountNavRef.current) {
+      didMountNavRef.current = true;
+      return;
+    }
+    if (fromPopRef.current) {
+      fromPopRef.current = false;
+      return;
+    }
+    const next: NavHistoryState = {
+      femitienoNav: true,
+      tab,
+      overlay,
+      profileSub,
+      logDateKey,
+    };
+    window.history.pushState(next, '');
+  }, [tab, overlay, profileSub, logDateKey]);
+
+  const mobileFrame = (children: React.ReactNode) => (
+    <div className="min-h-[100dvh] w-full flex justify-center sm:bg-black/5 dark:sm:bg-black/30">
+      <div
+        className="w-full max-w-[460px] min-h-[100dvh] flex flex-col relative sm:border-x sm:shadow-xl"
+        style={{
+          backgroundColor: 'var(--femi-surface)',
+          borderColor: 'var(--femi-border)',
+          paddingTop: 'env(safe-area-inset-top)',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+
   const onboarded = prefFlag('onboarded');
   if (!onboarded) {
-    return <OnboardingScreen dark={isDark} />;
+    return mobileFrame(<OnboardingScreen dark={isDark} />);
   }
 
   if (overlay === 'checkin') {
-    return <CheckInScreen onClose={() => setOverlay('none')} />;
+    return mobileFrame(<CheckInScreen onClose={() => setOverlay('none')} />);
   }
 
   const navItems: { id: MainTab; label: string; icon: LucideIcon }[] = [
@@ -149,53 +217,24 @@ const AppShell: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen flex flex-col sm:flex-row">
-      {/* Tablet side rail (sm..lg) & Desktop expanded sidebar (lg+) */}
-      <aside
-        className="hidden sm:flex flex-col border-r shrink-0 py-4 px-2 lg:px-4 lg:w-56"
-        style={{ backgroundColor: 'var(--femi-nav)', borderColor: 'var(--femi-border)' }}
+  return mobileFrame(
+    <>
+      <main
+        className="flex-1 min-w-0 px-4"
+        style={{ paddingBottom: 'calc(5.25rem + env(safe-area-inset-bottom))' }}
       >
-        <div className="hidden lg:block px-3 pb-4 text-sm font-semibold tracking-[0.2em]" style={{ color: 'var(--femi-primary)' }}>
-          FEMITIENO
-        </div>
-        <nav className="space-y-1.5" aria-label="Primary navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id && overlay === 'none';
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setOverlay('none');
-                  setTab(item.id);
-                  if (item.id === 'profile') setProfileSub('main');
-                }}
-                className="w-full flex flex-col lg:flex-row items-center lg:gap-3 px-3 py-2.5 rounded-2xl text-xs lg:text-sm font-medium transition-colors cursor-pointer"
-                style={{
-                  backgroundColor: active ? 'var(--femi-primary-soft)' : 'transparent',
-                  color: active ? 'var(--femi-primary)' : 'var(--femi-on-surface)',
-                }}
-              >
-                <Icon size={20} />
-                <span className="mt-1 lg:mt-0">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      {/* Main content constrained to 900px centered */}
-      <main className="flex-1 min-w-0 pb-20 sm:pb-4">
-        <div className="max-w-[900px] mx-auto px-4">{renderMainContent()}</div>
+        {renderMainContent()}
       </main>
 
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile navigation"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t grid grid-cols-5 py-1.5"
-        style={{ backgroundColor: 'var(--femi-nav)', borderColor: 'var(--femi-border)' }}
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-30 border-t grid grid-cols-5 pt-1.5"
+        style={{
+          backgroundColor: 'var(--femi-nav)',
+          borderColor: 'var(--femi-border)',
+          paddingBottom: 'calc(0.45rem + env(safe-area-inset-bottom))',
+        }}
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -209,7 +248,7 @@ const AppShell: React.FC = () => {
                 setTab(item.id);
                 if (item.id === 'profile') setProfileSub('main');
               }}
-              className="flex flex-col items-center justify-center py-1 text-[11px] font-medium cursor-pointer"
+              className="flex flex-col items-center justify-center min-h-[48px] py-1 text-[11px] font-medium cursor-pointer"
               style={{ color: active ? 'var(--femi-primary)' : 'var(--femi-muted)' }}
             >
               <span
@@ -233,7 +272,7 @@ const AppShell: React.FC = () => {
       )}
 
       <Toast message={toast} onDone={() => setToast(null)} />
-    </div>
+    </>
   );
 };
 

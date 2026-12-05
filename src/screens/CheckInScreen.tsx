@@ -102,7 +102,10 @@ export const CheckInScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   const step = !done ? STEPS[stepIdx] : null;
 
   return (
-    <div className="min-h-screen flex flex-col max-w-lg mx-auto p-5">
+    <div
+      className="flex-1 flex flex-col p-5"
+      style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
+    >
       <div className="flex items-center gap-2 mb-4">
         <button type="button" onClick={onClose} className="p-2 rounded-full hover:opacity-75 cursor-pointer" aria-label="Close">
           <ChevronLeft size={20} />

@@ -18,7 +18,10 @@ export const OnboardingScreen: React.FC<{ dark?: boolean }> = ({ dark = false })
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between p-6 max-w-lg mx-auto">
+    <div
+      className="flex-1 flex flex-col justify-between p-6"
+      style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+    >
       <div className="flex-1 flex flex-col justify-center items-center py-6">
         {step === 0 && (
           <div className="text-center space-y-4">

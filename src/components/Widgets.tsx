@@ -119,8 +119,12 @@ export const WhyModal: React.FC<{
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div
-        className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-xl"
-        style={{ backgroundColor: 'var(--femi-card)', color: 'var(--femi-on-surface)' }}
+        className="w-full max-w-[460px] max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-xl"
+        style={{
+          backgroundColor: 'var(--femi-card)',
+          color: 'var(--femi-on-surface)',
+          paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -204,8 +208,14 @@ export const Toast: React.FC<{ message: string | null; onDone: () => void }> = (
   }, [message, onDone]);
   if (!message) return null;
   return (
-    <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium max-w-sm text-center"
-      style={{ backgroundColor: 'var(--femi-on-surface)', color: 'var(--femi-surface)' }}>
+    <div
+      className="fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium max-w-sm text-center"
+      style={{
+        bottom: 'calc(5.25rem + env(safe-area-inset-bottom))',
+        backgroundColor: 'var(--femi-on-surface)',
+        color: 'var(--femi-surface)',
+      }}
+    >
       {message}
     </div>
   );

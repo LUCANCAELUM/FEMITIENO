@@ -20,10 +20,19 @@ import {
 } from 'lucide-react';
 import { addDays, dkey, longDate, parseKey, today } from '../core/dateUtil';
 import { BbtPreview, DateOrder, parseBbtCsv, TempUnit } from '../core/bbtImport';
-import { cycleCsv, dataQuality, downloadTextFile, partnerSummary, reportText } from '../core/exporter';
+import {
+  canNativeShare,
+  cycleCsv,
+  dataQuality,
+  downloadTextFile,
+  nativeShareText,
+  partnerSummary,
+  reportText,
+} from '../core/exporter';
 import { LocaleCode, SUPPORTED_LOCALES, tr } from '../core/i18n';
 import { ALGORITHM_VERSION } from '../core/predictor';
 import { useStore } from '../core/store';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 import { ConfirmModal, Disclaimer, Section } from '../components/Widgets';
 
 export type ProfileSubPage =
@@ -282,7 +291,20 @@ export const ProfileScreen: React.FC<{
             {text ?? 'Nothing selected, or no estimate is available yet.'}
           </pre>
         </Section>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {canNativeShare() && (
+            <button
+              type="button"
+              disabled={!text}
+              onClick={async () => {
+                if (!text) return;
+                await nativeShareText('FEMITIENO Cycle Summary', text);
+              }}
+              className="femi-btn-primary px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-40"
+            >
+              <Share2 size={16} /> Share
+            </button>
+          )}
           <button
             type="button"
             disabled={!text}
@@ -291,7 +313,7 @@ export const ProfileScreen: React.FC<{
               navigator.clipboard?.writeText(text);
               onToast('Copied. Paste it where you want to share it.');
             }}
-            className="femi-btn-primary px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-40"
+            className={`${canNativeShare() ? 'femi-btn-outlined' : 'femi-btn-primary'} px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-40`}
           >
             <Copy size={16} /> Copy
           </button>
@@ -432,7 +454,16 @@ export const ProfileScreen: React.FC<{
             <div className="femi-card p-4">
               <pre className="whitespace-pre-wrap text-xs font-mono leading-relaxed">{passPreview}</pre>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {canNativeShare() && (
+                <button
+                  type="button"
+                  onClick={() => nativeShareText('FEMITIENO Health Passport', passPreview)}
+                  className="femi-btn-primary px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Share2 size={16} /> Share
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -886,6 +917,8 @@ export const ProfileScreen: React.FC<{
           </div>
         </div>
       </Section>
+
+      <PWAInstallButton variant="card" onInstalled={() => onToast('FEMITIENO installed')} />
 
       {navTiles.map((tl) => {
         const Icon = tl.icon;

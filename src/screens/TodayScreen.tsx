@@ -27,6 +27,7 @@ import { tr } from '../core/i18n';
 import { gestationalAge } from '../core/pregnancyDating';
 import { confidenceLabel, phaseLabel } from '../core/predictor';
 import { useStore } from '../core/store';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 import { FemiLogo } from '../components/Scene3D';
 import { Disclaimer, Section, WhyModal } from '../components/Widgets';
 
@@ -99,15 +100,18 @@ export const TodayScreen: React.FC<{
             {name ? `${tr('Today', locale)}, ${name}` : tr('Today', locale)}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => setPref('discreet', discreet ? '0' : '1')}
-          title={discreet ? 'Show values' : 'Privacy Shield: hide values'}
-          aria-label={discreet ? 'Show values' : 'Hide values'}
-          className="p-2.5 rounded-full hover:opacity-80 cursor-pointer"
-        >
-          {discreet ? <EyeOff size={20} /> : <Eye size={20} />}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <PWAInstallButton variant="header" />
+          <button
+            type="button"
+            onClick={() => setPref('discreet', discreet ? '0' : '1')}
+            title={discreet ? 'Show values' : 'Privacy Shield: hide values'}
+            aria-label={discreet ? 'Show values' : 'Hide values'}
+            className="p-2.5 rounded-full hover:opacity-80 cursor-pointer"
+          >
+            {discreet ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+        </div>
       </header>
 
       {demo && (

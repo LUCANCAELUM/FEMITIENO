@@ -150,7 +150,10 @@ export const CompanionScreen: React.FC<{
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-88px)] sm:h-[calc(100vh-32px)]">
+    <div
+      className="flex flex-col"
+      style={{ height: 'calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))' }}
+    >
       <header className="flex items-center justify-between py-2 shrink-0">
         <h1 className="text-[22px] font-semibold">{miraName}</h1>
         <button
