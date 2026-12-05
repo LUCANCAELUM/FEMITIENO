@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --femi-surface: #F8F3EA;
+  --femi-card: #FFFFFF;
+  --femi-nav: #FFFFFF;
+  --femi-on-surface: #241226;
+  --femi-muted: rgba(36, 18, 38, 0.70);
+  --femi-primary: #4A1942;
+  --femi-on-primary: #FFFFFF;
+  --femi-secondary: #236C70;
+  --femi-tertiary: #A63F34;
+  --femi-border: rgba(74, 25, 66, 0.12);
+  --femi-primary-soft: rgba(74, 25, 66, 0.12);
+  --femi-secondary-soft: rgba(35, 108, 112, 0.10);
+  --femi-tertiary-soft: rgba(166, 63, 52, 0.10);
+}
+
+.dark {
+  --femi-surface: #14213D;
+  --femi-card: #1C2B4D;
+  --femi-nav: #101A31;
+  --femi-on-surface: #F1ECE4;
+  --femi-muted: rgba(241, 236, 228, 0.72);
+  --femi-primary: #E6B8DF;
+  --femi-on-primary: #14213D;
+  --femi-secondary: #7FD1D4;
+  --femi-tertiary: #D9776B;
+  --femi-border: rgba(230, 184, 223, 0.22);
+  --femi-primary-soft: rgba(230, 184, 223, 0.16);
+  --femi-secondary-soft: rgba(127, 209, 212, 0.14);
+  --femi-tertiary-soft: rgba(217, 119, 107, 0.14);
+}
+
+body {
+  background-color: var(--femi-surface);
+  color: var(--femi-on-surface);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.femi-card {
+  background-color: var(--femi-card);
+  border: 1px solid var(--femi-border);
+  border-radius: 20px;
+}
+
+.femi-btn-primary {
+  background-color: var(--femi-primary);
+  color: var(--femi-on-primary);
+  min-height: 44px;
+  border-radius: 16px;
+}
+
+.femi-btn-outlined {
+  border: 1px solid var(--femi-border);
+  color: var(--femi-primary);
+  min-height: 44px;
+  border-radius: 16px;
+}
+
+.femi-chip {
+  min-height: 36px;
+  border-radius: 14px;
+  border: 1px solid var(--femi-border);
+}
