@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { CloudOff, EyeOff, SlidersHorizontal, Smartphone } from 'lucide-react';
+import { CloudOff, EyeOff, LogIn, SlidersHorizontal, Smartphone } from 'lucide-react';
+import { useAuth } from '../core/AuthContext';
 import { useStore } from '../core/store';
 import { FemiLogo } from './Scene3D';
 import { Disclaimer } from './Widgets';
 
 export const OnboardingScreen: React.FC<{ dark?: boolean }> = ({ dark = false }) => {
   const { setPref, loadDemo } = useStore();
+  const { user, signingIn, authError, signIn } = useAuth();
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<'awareness' | 'conceive' | 'avoid' | null>(null);
   const [ack, setAck] = useState(false);
@@ -33,8 +35,33 @@ export const OnboardingScreen: React.FC<{ dark?: boolean }> = ({ dark = false })
               A calm, private companion for your cycle, fertility and pregnancy.
             </p>
             <p className="text-sm" style={{ color: 'var(--femi-muted)' }}>
-              No account. Works offline. Your data stays on this device unless you choose otherwise.
+              No account required. Works offline. Sign in with Google anytime to sync companion preferences, or keep everything solely on this device.
             </p>
+            <div className="pt-2 flex flex-col items-center gap-2">
+              {user ? (
+                <div
+                  className="text-xs font-medium px-3 py-1.5 rounded-xl"
+                  style={{ backgroundColor: 'var(--femi-secondary-soft)', color: 'var(--femi-secondary)' }}
+                >
+                  Signed in as {user.displayName || user.email}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={signIn}
+                  className="femi-btn-outlined px-4 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <LogIn size={15} />
+                  <span>{signingIn ? 'Signing in…' : 'Sign in with Google (optional)'}</span>
+                </button>
+              )}
+              {authError && (
+                <p className="text-xs" style={{ color: 'var(--femi-tertiary)' }}>
+                  {authError}
+                </p>
+              )}
+            </div>
           </div>
         )}
 

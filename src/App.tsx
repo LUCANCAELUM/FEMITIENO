@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Calendar, LucideIcon, MessageCircle, Sun, User } from 'lucide-react';
 import { tr } from './core/i18n';
+import { AppErrorBoundary, FirebaseProvider } from './core/AuthContext';
 import { StoreProvider, useStore } from './core/store';
 import { LogSheetModal } from './components/LogSheetModal';
 import { OnboardingScreen } from './components/OnboardingScreen';
@@ -278,9 +279,13 @@ const AppShell: React.FC = () => {
 
 export function App() {
   return (
-    <StoreProvider>
-      <AppShell />
-    </StoreProvider>
+    <AppErrorBoundary>
+      <StoreProvider>
+        <FirebaseProvider>
+          <AppShell />
+        </FirebaseProvider>
+      </StoreProvider>
+    </AppErrorBoundary>
   );
 }
 

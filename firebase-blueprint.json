@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Signed-in user account preferences for MIRA AI companion without storing sensitive health logs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in profile and companion.",
+          "maxLength": 120
+        },
+        "preferredProvider": {
+          "type": "string",
+          "description": "Selected AI companion provider.",
+          "enum": ["gemini", "openai", "anthropic", "custom", "local"]
+        },
+        "shareContextWithAi": {
+          "type": "boolean",
+          "description": "Whether the user allows sharing cycle summaries with connected AI providers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "preferredProvider",
+        "shareContextWithAi",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user preference document synced across sessions when signed in."
+    }
+  }
+}

@@ -10,6 +10,8 @@ import {
   EyeOff,
   FileText,
   Lock,
+  LogIn,
+  LogOut,
   LucideIcon,
   MessageSquare,
   Share2,
@@ -18,6 +20,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { useAuth } from '../core/AuthContext';
 import { addDays, dkey, longDate, parseKey, today } from '../core/dateUtil';
 import { BbtPreview, DateOrder, parseBbtCsv, TempUnit } from '../core/bbtImport';
 import {
@@ -52,6 +55,7 @@ export const ProfileScreen: React.FC<{
   onOpenEmergency: () => void;
   onToast: (msg: string) => void;
 }> = ({ subPage, setSubPage, onOpenPregnancy, onOpenEmergency, onToast }) => {
+  const { user, signingIn, authError, signIn, signOut } = useAuth();
   const {
     locale,
     prefFlag,
@@ -825,6 +829,50 @@ export const ProfileScreen: React.FC<{
       <header className="pt-2">
         <h1 className="text-[22px] font-semibold">{tr('Profile', locale)}</h1>
       </header>
+
+      <Section title="Account" subtitle="Optional sign-in for MIRA companion preferences">
+        {user ? (
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold truncate">{user.displayName || 'Signed-in user'}</div>
+              <div className="text-xs truncate" style={{ color: 'var(--femi-muted)' }}>
+                {user.email}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                onToast('Signed out');
+              }}
+              className="femi-btn-outlined px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <LogOut size={14} />
+              <span>Sign out</span>
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-xs" style={{ color: 'var(--femi-muted)' }}>
+              Sign in with Google to save your MIRA AI provider preferences across sessions. Health logs remain strictly local on this device.
+            </p>
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={signIn}
+              className="femi-btn-primary px-4 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <LogIn size={15} />
+              <span>{signingIn ? 'Signing in…' : 'Sign in with Google'}</span>
+            </button>
+            {authError && (
+              <p className="text-xs" style={{ color: 'var(--femi-tertiary)' }}>
+                {authError}
+              </p>
+            )}
+          </div>
+        )}
+      </Section>
 
       <Section title="You">
         <div className="space-y-3">
