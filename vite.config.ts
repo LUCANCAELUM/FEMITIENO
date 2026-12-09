@@ -3,15 +3,21 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const rawBase = process.env.VITE_BASE_PATH;
+const base = rawBase !== undefined
+  ? `${rawBase.replace(/\/+$/, '')}/`
+  : './';
+
 export default defineConfig({
-  base: './',
+  base,
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeManifestIcons: false,
       manifest: {
-        id: './',
+        id: base,
         name: 'FEMITIENO',
         short_name: 'FEMITIENO',
         description: 'Privacy-first, local-first companion for understanding menstrual cycles, fertility, pregnancy and postpartum recovery.',
@@ -21,8 +27,8 @@ export default defineConfig({
         background_color: '#F8F3EA',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: './',
-        scope: './',
+        start_url: base,
+        scope: base,
         prefer_related_applications: false,
         categories: ['health', 'lifestyle', 'medical'],
         icons: [
